@@ -24,7 +24,7 @@ const waving = new Set(["home", "contact"]);
 const tour: Stop[] = [
   { id: "home", say: "Sit back, I’ll show you around. Scroll or tap anywhere to take over.", hold: 3200 },
   { id: "about", say: "This is Dishan: a Software Engineering undergrad at Moratuwa who builds full stack.", hold: 4400 },
-  { id: "experience", say: "Five roles so far. I’ll flip through them for you…", flips: 4 },
+  { id: "experience", say: "Six roles so far. I’ll flip through them for you…", flips: 5 },
   { id: "education", say: "Here’s where Dishan studied.", hold: 3800 },
   { id: "projects", say: "Now Dishan’s projects. Sliding through them…", flips: 4 },
   { id: "contact", say: "That’s the tour! You can reach Dishan here.", hold: 4200 },
