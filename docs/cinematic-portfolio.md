@@ -28,6 +28,10 @@ A companion robot, Bit (`Companion.tsx`), stays bottom-right throughout: it hops
 
 Pinned sections land at the start of their sequence; other links land at the top of their layer. `#project-<slug>` opens that case study over Projects. Reduced motion removes pins and scroll animation: the carousel and panels become horizontally scrollable rows.
 
+## Phones and small tablets (900px and below)
+
+The page scrolls natively: no pins, sticky layers, hand-overs or Lenis (`nativeFlowQuery` in `src/lib/motion.ts`). Experience and Projects are CSS scroll-snap rows; `useSwipeRow.ts` only syncs their arrows and counter. Avoid fixed or sticky elements touching the top or bottom edge: iOS Safari can fill its bars with a solid band behind them. The page background and theme colour follow the current section (`--edge` in `Flow.module.css`).
+
 ## Legacy scene system
 
 The previous stacked-frame components (`src/components/scenes`, `PortfolioExperience`, `SplitProjectPortal`, `useSceneMotion`, `useSceneNavigation`) are no longer rendered. Their id-based rules in `globals.css` are scoped to `.portfolio-shell` so they cannot affect the new sections.

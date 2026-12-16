@@ -10,10 +10,12 @@ import { scrollToY } from "@/lib/portfolioScroll";
 import { all, one, useFlowMotion, type FlowSetup } from "./useFlowMotion";
 import { tintFor } from "./projectTints";
 import { sideways } from "./sideways";
+import { useSwipeRow } from "./useSwipeRow";
 import { openInPlace, projectHref } from "./projectLink";
 import { techIcons } from "./techIcons";
 import styles from "./Flow.module.css";
 
+const swipeRow = { row: "[data-track]", item: "[data-panel]", counter: "[data-project-current]" };
 const pad = (value: number) => String(value).padStart(2, "0");
 
 // Every technology used across the projects, most used first (ties keep their first appearance).
@@ -29,11 +31,13 @@ const techs = (() => {
  * while before the travel starts and after it ends, so the first and last projects stay on screen
  * instead of being swept past, and a progress bar shows the way through.
  */
-const panelsMotion = (section: HTMLElement, count: number) => {
+const panelsMotion = (section: HTMLElement, count: number, native: boolean) => {
   const track = one(section, "[data-track]");
   if (!track) return;
   gsap.from(all(section, "[data-line] > span"), { yPercent: 110, duration: 1.1, ease: "expo.out", stagger: 0.09,
     scrollTrigger: { trigger: section, start: "top 70%", toggleActions: "play none none reverse" } });
+  // Phones swipe through a native row instead (see useSwipeRow).
+  if (native) return;
   const last = count - 1;
   const counter = one(section, "[data-project-current]");
   const distance = () => Math.max(0, track.scrollWidth - window.innerWidth);
@@ -91,8 +95,9 @@ export function ProjectPanels({ onOpen }: { onOpen: (slug: string) => void }) {
   const [tech, setTech] = useState<string | null>(null);
   const visible = tech ? projects.filter(project => project.technologies.includes(tech)) : projects;
   // The pinned travel is rebuilt for the number of panels shown.
-  const setup = useCallback<FlowSetup>(section => panelsMotion(section, visible.length), [visible.length]);
+  const setup = useCallback<FlowSetup>((section, native) => panelsMotion(section, visible.length, native), [visible.length]);
   useFlowMotion(root, setup);
+  useSwipeRow(root, swipeRow, visible.length);
 
   // After filtering, re-measure the page (the section's travel changed length) and return to the
   // first matching project.
@@ -106,6 +111,7 @@ export function ProjectPanels({ onOpen }: { onOpen: (slug: string) => void }) {
       ScrollTrigger.refresh();
       const pin = ScrollTrigger.getAll().find(trigger => trigger.pin === root.current);
       if (pin) scrollToY(pin.start);
+      else root.current?.querySelector("[data-track]")?.scrollTo({ left: 0, behavior: "instant" });
       // Re-pinning moves the section in the page, which resets the chip row; bring the chosen chip back into view.
       const row = root.current?.querySelector<HTMLElement>("[data-filters]");
       const chip = row?.querySelector<HTMLElement>("[aria-pressed='true']");

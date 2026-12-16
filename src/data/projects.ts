@@ -54,7 +54,7 @@ export const projects: readonly Project[] = [
     ],
   },
   {
-    id: "02", slug: "primecore-bank", title: "PrimeCore Bank", shortTitle: "PrimeCore", year: "2025", headline: "Role-Based Banking Application",
+    id: "02", slug: "primecore-bank", title: "PrimeCore Bank", shortTitle: "PrimeCore", year: "2025", headline: "Digital Banking Platform",
     role: "Group project · Bank Officer module", marker: "Fintech / Full Stack",
     description: "A role-based banking application combining credit evaluation, loan eligibility, expense tracking, and money-transfer workflows.",
     overview: "Built as a group project under industry mentorship from Zone24x7, with my primary responsibility being the Bank Officer module, frontend-to-API integration, and collaboration on overall system integration. PrimeCore brings customer financial tools and banking operations into role-based workspaces through CreditLens, LoanSense, SpendIQ, and Transact.",

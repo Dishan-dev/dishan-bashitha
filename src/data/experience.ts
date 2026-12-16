@@ -13,6 +13,7 @@ export const experience: readonly ExperienceEntry[] = [
   { period: "2026", role: "Event Manager, IDEALIZE 2026", organization: "AIESEC in Colombo South", category: "Leadership", description: "Leading the delivery of IDEALIZE 2026." },
   { period: "Leadership", role: "LCVP, Public Relations & Information Management", organization: "AIESEC in University of Moratuwa", category: "Leadership", description: "Local Committee Vice President for Public Relations & Information Management." },
   { period: "Leadership", role: "Conference Manager, LEAD CS 13.0", organization: "AIESEC in University of Moratuwa", category: "Leadership", description: "Managed the LEAD CS 13.0 conference." },
+  { period: "Achievement", role: "2nd Runner-Up", organization: "ESOFT Software Competition", category: "Leadership", description: "Placed 2nd runner-up in the ESOFT Software Competition." },
   { period: "Activities", role: "Organizing Committee, Robotics Day", organization: "IEEE Student Branch, University of Moratuwa", category: "Leadership", description: "Organizing Committee Member for Robotics Day." },
 ];
 

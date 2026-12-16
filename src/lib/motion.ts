@@ -16,5 +16,7 @@ export const portfolioMotion = {
 export const desktopQuery = "(min-width: 1024px) and (min-height: 601px)";
 export const compactQuery = "(max-width: 1023px), (max-height: 600px)";
 export const reducedQuery = "(prefers-reduced-motion: reduce)";
+/** Phones and small tablets: the flow page scrolls natively there, with no pins, sticky layers or Lenis. */
+export const nativeFlowQuery = "(max-width: 900px)";
 export const motionQuery = "(prefers-reduced-motion: no-preference)";
 export const stackedQuery = `${desktopQuery} and (prefers-reduced-motion: no-preference)`;

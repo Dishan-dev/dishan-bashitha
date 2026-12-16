@@ -15,15 +15,14 @@ const tones = [styles.c1, styles.c4, styles.c3];
  * section is fully on screen it holds for a while (like the pinned sections), so it can be read
  * before the next section slides over it; the rail finishes filling during that hold.
  */
-const educationMotion: FlowSetup = (section) => {
+const educationMotion: FlowSetup = (section, native) => {
   gsap.from(all(section, "[data-line] > span"), { yPercent: 110, duration: 1.1, ease: "expo.out", stagger: 0.09,
     scrollTrigger: { trigger: section, start: "top 70%", toggleActions: "play none none reverse" } });
   const list = one(section, "[data-edu-list]");
-  // Held from the moment its bottom reaches the screen's bottom (on phones, where it is taller
-  // than the screen, that is after its last card has scrolled into view).
-  const hold = ScrollTrigger.create({ trigger: section, start: "bottom bottom", end: () => `+=${Math.round(window.innerHeight * 0.6)}`, pin: true, invalidateOnRefresh: true });
+  // Held from the moment its bottom reaches the screen's bottom. Phones just scroll past.
+  const hold = native ? null : ScrollTrigger.create({ trigger: section, start: "bottom bottom", end: () => `+=${Math.round(window.innerHeight * 0.6)}`, pin: true, invalidateOnRefresh: true });
   gsap.fromTo(one(section, "[data-edu-progress]"), { scaleY: 0 }, { scaleY: 1, ease: "none",
-    scrollTrigger: { trigger: list, start: "top 70%", end: () => hold.end, scrub: true, invalidateOnRefresh: true } });
+    scrollTrigger: { trigger: list, start: "top 70%", end: () => hold ? hold.end : "bottom 70%", scrub: true, invalidateOnRefresh: true } });
   all(section, "[data-edu-item]").forEach(item => {
     // Played (not scrubbed) as soon as the card enters, so a quick scroll never passes a half-faded card.
     gsap.from(item, { rotationX: 14, y: 60, opacity: 0, transformPerspective: 1200, transformOrigin: "50% 100%", duration: 0.7, ease: "power3.out",

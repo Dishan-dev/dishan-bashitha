@@ -20,7 +20,7 @@ export function personSchema() {
     jobTitle: "Software Engineer",
     description: siteDescription,
     email: `mailto:${profile.email}`,
-    address: { "@type": "PostalAddress", addressLocality: "Kurunegala", addressCountry: "LK" },
+    address: { "@type": "PostalAddress", addressLocality: "Moratuwa", addressCountry: "LK" },
     // Institutions listed in the Education section.
     alumniOf: education.map(entry => ({ "@type": "EducationalOrganization", name: entry.organization })),
     knowsAbout: skillGroups.flatMap(([, tools]) => tools.split(" / ")),

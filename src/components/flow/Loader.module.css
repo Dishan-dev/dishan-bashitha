@@ -1,7 +1,7 @@
 /* The curtain speaks the cover's language: its violet stage and glow, a two-tone name written by
    hand, the site's mono eyebrow, and a counter set like the section headlines. */
 .loader { position: fixed; inset: 0; z-index: 500; display: grid; place-items: center; overflow: hidden; color: #fff; font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif; clip-path: inset(0% 0% 0% 0% round 0);
-  background: radial-gradient(60% 50% at 50% 108%, #e9a6ff 0%, #8f4bff 30%, transparent 70%), radial-gradient(80% 70% at 75% 60%, #5b2be0 0%, transparent 70%), linear-gradient(160deg, #07041a 0%, #2a1294 55%, #4d22d6 100%); }
+  background: radial-gradient(60% 50% at 50% 108%, #e9a6ff 0%, #8f4bff 30%, transparent 70%), radial-gradient(80% 70% at 75% 60%, #5b2be0 0%, transparent 70%), linear-gradient(160deg, #07041a 0%, #2a1294 55%, #4d22d6 100%) #07041a; }
 /* The same slow, soft light that drifts behind the cover's portrait. */
 .glow { position: absolute; left: 50%; top: 46%; width: min(70vw, 820px); aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; mix-blend-mode: screen; pointer-events: none;
   background: radial-gradient(circle, rgba(240, 180, 255, .4) 0%, rgba(150, 90, 255, .22) 36%, transparent 68%); animation: drift 9s ease-in-out infinite alternate; }

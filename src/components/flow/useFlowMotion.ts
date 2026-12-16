@@ -3,11 +3,12 @@
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useLayoutEffect, type RefObject } from "react";
-import { motionQuery } from "@/lib/motion";
+import { motionQuery, nativeFlowQuery } from "@/lib/motion";
 
 gsap.registerPlugin(ScrollTrigger);
 
-export type FlowSetup = (root: HTMLElement) => void | (() => void);
+/** `native` is true on phones and small tablets, where nothing may be pinned or tied to the scroll position. */
+export type FlowSetup = (root: HTMLElement, native: boolean) => void | (() => void);
 
 /**
  * Runs a section's choreography only while motion is allowed. Everything it creates is
@@ -18,13 +19,16 @@ export function useFlowMotion(root: RefObject<HTMLElement | null>, setup: FlowSe
     const element = root.current;
     if (!element) return;
     const media = gsap.matchMedia(element);
-    media.add(motionQuery, () => setup(element));
+    media.add({ motion: motionQuery, native: nativeFlowQuery }, context => {
+      const { motion, native } = context.conditions as { motion: boolean; native: boolean };
+      return motion ? setup(element, native) : undefined;
+    });
     return () => media.revert();
   }, [root, setup]);
 }
 
-/** Phones show the hero and contact frames edge to edge, so those frames only resize above this. */
-export const framedQuery = "(min-width: 721px)";
+/** Phones and small tablets show the hero and contact frames edge to edge, so those frames only resize above this. */
+export const framedQuery = "(min-width: 901px)";
 
 /** Runs part of a choreography only while `query` matches; the returned function undoes it. */
 export function whileMatching(query: string, setup: () => void) {

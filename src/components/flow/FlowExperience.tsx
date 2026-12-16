@@ -6,7 +6,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { ThemeToggle } from "@/components/portfolio/ThemeToggle";
 import { projects } from "@/data/projects";
-import { motionQuery, reducedQuery } from "@/lib/motion";
+import { motionQuery, nativeFlowQuery, reducedQuery } from "@/lib/motion";
 import { lockScroll, scrollToY, startSmoothScroll, stopSmoothScroll } from "@/lib/portfolioScroll";
 import { About } from "./About";
 import { Companion } from "./Companion";
@@ -64,12 +64,12 @@ const easeInOut = (t: number) => t * t * (3 - 2 * t);
  * over a moment. Meanwhile the layer underneath recedes, rounding off and dimming. Everything
  * follows the scroll position and no styles are left behind at either end.
  */
-function handOver(covered: HTMLElement, incoming: HTMLElement, compact: boolean) {
+function handOver(covered: HTMLElement, incoming: HTMLElement) {
   const glass = incoming.querySelector<HTMLElement>("[data-stack-glass]");
   const shade = covered.querySelector<HTMLElement>("[data-stack-shade]");
   // The section owns the background, so the frost and the rounded top live on it.
   const sheet = incoming.querySelector<HTMLElement>("section");
-  const radius = compact ? 26 : 34, recede = compact ? 0.035 : 0.05;
+  const radius = 34, recede = 0.05;
   // How solid the sheet's background is (0 clear, 1 solid) and how much it blurs what's behind.
   const frost = { solid: 1, blur: 0 };
   let settle: gsap.core.Tween | null = null;
@@ -194,9 +194,29 @@ export function FlowExperience({ initialProject }: { initialProject?: string } =
   useEffect(() => {
     if (!menuOpen) return;
     const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") setMenuOpen(false); };
+    const onAway = (event: PointerEvent) => { if (!(event.target as Element).closest("[data-flow-nav] > *")) setMenuOpen(false); };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    window.addEventListener("pointerdown", onAway);
+    return () => { window.removeEventListener("keydown", onKey); window.removeEventListener("pointerdown", onAway); };
   }, [menuOpen]);
+
+  // Phones: the browser's own bars take the page background or theme colour, so both follow the
+  // section on screen and the bars read as part of the page (colours: --edge in Flow.module.css).
+  useEffect(() => {
+    const page = document.documentElement;
+    const media = window.matchMedia(nativeFlowQuery);
+    page.dataset.flowSection = active;
+    const paint = () => {
+      if (!media.matches) return;
+      const color = openSlug ? "#05040b" : getComputedStyle(page).backgroundColor;
+      document.querySelector('meta[name="theme-color"]')?.setAttribute("content", color);
+    };
+    paint();
+    const observer = new MutationObserver(paint);
+    observer.observe(page, { attributes: true, attributeFilter: ["data-theme"] });
+    media.addEventListener("change", paint);
+    return () => { observer.disconnect(); media.removeEventListener("change", paint); delete page.dataset.flowSection; };
+  }, [active, openSlug]);
 
   // Each layer sticks at the point where its bottom meets the viewport, so taller sections are
   // read in full first. Sticking is lifted while ScrollTrigger measures, keeping its offsets true.
@@ -215,9 +235,9 @@ export function FlowExperience({ initialProject }: { initialProject?: string } =
     ScrollTrigger.addEventListener("refresh", settle);
     // Each layer hands over to the next: the covered one recedes and dims as a glass sheet rises over it.
     const media = gsap.matchMedia();
-    media.add(motionQuery, () => {
-      const compact = window.matchMedia("(max-width: 720px)").matches;
-      handOvers = layers.slice(1).map((layer, index) => handOver(layers[index], layer, compact));
+    // Phones scroll one section after another natively, so there is nothing to hand over.
+    media.add(`${motionQuery} and (min-width: 901px)`, () => {
+      handOvers = layers.slice(1).map((layer, index) => handOver(layers[index], layer));
       return () => { handOvers.forEach(item => item.kill()); handOvers = []; };
     });
     measure();
@@ -230,9 +250,10 @@ export function FlowExperience({ initialProject }: { initialProject?: string } =
     };
   }, []);
 
-  // One Lenis instance on GSAP's ticker; reduced motion keeps native scrolling.
+  // One Lenis instance on GSAP's ticker. Reduced motion and phones keep native scrolling: Lenis's
+  // touch listeners would make every swipe wait for the main thread.
   useEffect(() => {
-    const media = window.matchMedia(reducedQuery);
+    const media = window.matchMedia(`${reducedQuery}, ${nativeFlowQuery}`);
     const configure = () => {
       if (media.matches) stopSmoothScroll(); else startSmoothScroll();
       // The page stays still behind the loader.
@@ -323,7 +344,7 @@ export function FlowExperience({ initialProject }: { initialProject?: string } =
     <main ref={shell} data-flow className={styles.flow} onClick={onLinkClick}>
       {loading && <Loader onDone={loaded} />}
       {!openProject && (
-        <nav className={styles.nav} aria-label="Sections" data-surface={paperSections.has(active) ? "paper" : "dark"}>
+        <nav data-flow-nav className={styles.nav} aria-label="Sections" data-surface={paperSections.has(active) ? "paper" : "dark"}>
           <div ref={pill} className={`${styles.pill} ${styles.desktopPill}`}>
             <span ref={liquid} className={styles.liquid} aria-hidden="true" />
             {navLinks.map(([id, label]) => <a key={id} href={`#${id}`} aria-current={active === id ? "true" : undefined}>{label}</a>)}

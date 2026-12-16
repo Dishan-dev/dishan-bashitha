@@ -23,7 +23,7 @@ const capabilities = [
  * from the face outward onto the real photo), the portrait follows the pointer, and on scroll the
  * frame recedes while headline, portrait and glass panel part at different depths.
  */
-const heroMotion: FlowSetup = (hero) => {
+const heroMotion: FlowSetup = (hero, native) => {
   const tilt = one(hero, "[data-hero-tilt]");
   // The entrance is held (already in its start state) until the loader lifts.
   const intro = gsap.timeline({ paused: true })
@@ -36,6 +36,9 @@ const heroMotion: FlowSetup = (hero) => {
   const play = () => intro.play();
   if (isLoading()) window.addEventListener(loadedEvent, play, { once: true });
   else play();
+
+  // Phones scroll the cover as it is: layers moved by script lag behind a touch scroll.
+  if (native) return () => window.removeEventListener(loadedEvent, play);
 
   const range = () => ({ trigger: hero, start: "top top", end: "bottom top", scrub: true });
   // Phones keep the frame edge to edge; shrinking it there would show a light border around it.

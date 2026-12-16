@@ -33,6 +33,15 @@
 :global(html:has([data-flow])), :global(body:has([data-flow])) { background: #000; }
 /* What shows around a section as it recedes: a soft grey on the light theme instead of black. */
 :global(:root[data-theme="light"]:has([data-flow])), :global(:root[data-theme="light"] body:has([data-flow])) { background: #cfcdd8; }
+/* Phones: the browser's bars pick up the page background, so it matches the section on screen. */
+@media (max-width: 900px) {
+  :global(:root) { --edge: #f5f5f7; }
+  :global(:root[data-theme="dark"]) { --edge: #0d0c15; }
+  :global(:root:not([data-flow-section])), :global(:root[data-flow-section="home"]) { --edge: #07041a; }
+  :global(:root[data-theme][data-flow-section="home"]) { --edge: #07041a; }
+  :global(:root[data-theme][data-flow-section="contact"]) { --edge: #1c0c66; }
+  :global(:root[data-theme]:has([data-flow])), :global(:root[data-theme] body:has([data-flow])) { background: var(--edge); }
+}
 .flow :focus-visible { outline: 2px solid var(--lilac); outline-offset: 3px; }
 :where(.flow a) { color: inherit; text-decoration: none; }
 
@@ -381,12 +390,25 @@
 .contactFoot a:hover { color: #fff; }
 
 @media (max-width: 900px) {
-  .nav { flex-direction: column; align-items: center; }
+  .flow { --title-top: calc(env(safe-area-inset-top, 0px) + 92px); background: var(--edge); }
+  /* Plain document flow: one section after another, scrolled by the browser itself. Nothing sticks
+     to the screen edges, which Safari would otherwise fill with a solid band behind its bars. */
+  .stack { position: relative; top: auto; }
+  .stackShade, .stackGlass { display: none; }
+  /* Clear of the top edge for the same reason. */
+  .nav { inset: calc(env(safe-area-inset-top, 0px) + 12px) 12px auto; padding: 0; flex-direction: column; align-items: center; }
+  .pill { -webkit-backdrop-filter: blur(16px) saturate(170%); backdrop-filter: blur(16px) saturate(170%); }
+  .heroGlow span { animation: none; }
   .desktopPill { display: none; }
-  .mobileBar { display: flex; width: min(100%, 360px); }
-  .menu { display: flex; }
+  .mobileBar { display: flex; width: min(100%, 440px); }
+  .mobileBar .brand, .mobileBar .menuButton { width: 42px; min-height: 42px; }
+  .menuButton span { left: 13px; }
+  .menu { display: flex; width: min(100%, 440px); }
+  /* Denser glass behind the links, so they stay readable over any section. */
+  .nav[data-surface="dark"] .menu { background: linear-gradient(180deg, rgba(255, 255, 255, .12), rgba(255, 255, 255, .03)), rgba(20, 12, 54, .78); }
+  .nav[data-surface="paper"] .menu, :global(:root[data-theme="dark"]) .nav[data-surface="paper"] .menu { background: color-mix(in srgb, var(--paper) 88%, transparent); }
   .bubble { display: none; }
-  .edu { grid-template-columns: 1fr; }
+  .edu { grid-template-columns: 1fr; min-height: 0; }
   .hero { height: auto; }
   .heroFrame { display: flex; flex-direction: column; gap: 16px; min-height: calc(100svh - 24px); padding: calc(env(safe-area-inset-top, 0px) + 88px) 20px 20px; }
   .heroHeading, .heroImpact, .heroBio { position: relative; inset: auto; width: auto; }
@@ -400,7 +422,7 @@
   /* The rings frame the portrait instead of crossing the copy. */
   .heroOrbits span:first-child { top: 44%; width: 128vw; height: 64vw; }
   .heroOrbits span:nth-child(2) { top: 54%; width: 96vw; height: 36vw; }
-  .heroOrbits i { top: 62%; right: 6%; }
+  .heroOrbits i { display: none; }
   /* The bio card overlaps the bottom of the photo, so the photo fades out instead of ending in a hard edge. */
   .heroPortrait { position: relative; inset: auto; width: 100%; min-width: 0; height: min(42svh, 400px); margin: 0 auto; -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 230px), rgba(0, 0, 0, .45) calc(100% - 150px), transparent calc(100% - 88px)); mask-image: linear-gradient(to bottom, #000 calc(100% - 230px), rgba(0, 0, 0, .45) calc(100% - 150px), transparent calc(100% - 88px)); }
   .heroBio { margin-top: -84px; padding: 20px; border: 1px solid rgba(255, 255, 255, .18); border-radius: 22px; background: linear-gradient(180deg, rgba(36, 20, 100, .82), rgba(20, 10, 60, .92)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2); }
@@ -412,11 +434,22 @@
   .lanyardCol { position: relative; height: auto; margin: 22px 0 8px; }
   .strap { height: clamp(70px, 11svh, 110px); }
   .badge { width: min(100%, 270px); }
-  .panel { grid-template-columns: 1fr; grid-template-rows: auto auto; align-content: center; gap: 22px; padding: 22px; }
-  .panelCopy { justify-content: flex-start; gap: 12px; align-self: start; }
+  /* Experience and Projects: rows the browser scrolls and snaps natively. */
+  .exp, .projects { display: flex; flex-direction: column; height: auto; min-height: 0; padding: var(--title-top) 0 64px; }
+  .expHeading, .projectsHeading { position: static; padding-inline: var(--gutter); }
+  .stage, .track { position: relative; inset: auto; display: flex; align-items: stretch; gap: 14px; width: auto; height: auto; margin-top: 12px; padding: 14px var(--gutter); overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; perspective: none; transform-style: flat; touch-action: auto; }
+  .stage::-webkit-scrollbar, .track::-webkit-scrollbar { display: none; }
+  .xcard, .panel { flex: none; height: auto; scroll-snap-align: center; scroll-snap-stop: always; }
+  .xcard { gap: 72px; width: min(82vw, 420px); min-height: 380px; padding: 26px; will-change: auto; }
+  .expCta { position: static; align-self: center; margin-top: 20px; transform: none; background: var(--on-paper); color: var(--paper); }
+  .projectsProgress { display: none; }
+  .filters { margin-right: calc(var(--gutter) * -1); max-width: none; width: auto; }
+  .filters button { height: 40px; }
+  .panel { display: flex; flex-direction: column; align-items: stretch; justify-content: space-between; gap: 22px; width: min(86vw, 520px); padding: 22px; perspective: none; }
+  .panelCopy { justify-content: flex-start; gap: 12px; align-self: stretch; }
+  .panelWindow { box-shadow: 0 18px 40px var(--panel-drop); }
   .meta { margin: 0; font-size: 13px; }
-  .panelDesc { display: -webkit-box; overflow: hidden; font-size: 14px; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
-  .chips { display: none; }
+  .panelDesc { display: -webkit-box; overflow: hidden; font-size: 14px; -webkit-line-clamp: 4; -webkit-box-orient: vertical; }
   .panelCta { padding: 9px 14px; font-size: 13px; }
   /* Narrower screens: the directory follows the copy and the section grows to fit. */
   .contact { height: auto; }
@@ -424,22 +457,29 @@
   .sub { max-width: 520px; }
   .channels { align-self: stretch; max-width: 520px; margin-top: 28px; }
   .contactFoot { margin-top: auto; padding-top: 40px; }
+  /* The framed sections run edge to edge, square, with no light margin around them. */
+  .hero, .contact { padding: 0; }
+  /* As tall as the screen with the browser's bars folded away, so the cover also runs on behind
+     them; the extra height is padding, which keeps the content inside the visible part. The top
+     edge is one flat colour, the same as the page behind the status bar. */
+  .heroFrame { min-height: 100lvh; padding-bottom: calc(20px + 100lvh - 100svh); border-radius: 0;
+    background: radial-gradient(90% 42% at 50% 105%, #e9a6ff 0%, #8f4bff 30%, transparent 70%), radial-gradient(90% 48% at 75% 62%, #5b2be0 0%, transparent 70%), linear-gradient(180deg, #07041a 0%, #2a1294 55%, #4d22d6 100%); }
+  .contactFrame { min-height: 100svh; border-radius: 0; }
 }
 @media (max-width: 720px) {
-  /* Phones: the framed sections run edge to edge, square, with no light margin around them. */
-  .hero, .contact { padding: 0; }
-  .heroFrame { min-height: 100svh; border-radius: 0; }
-  .contactFrame { border-radius: 0; padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 104px); }
   .bot { width: 46px; }
+  .heroBio .btns { flex-wrap: nowrap; gap: 10px; }
+  .heroBio .btn { flex: 1 1 auto; justify-content: center; min-height: 48px; padding-inline: 12px; white-space: nowrap; }
   .companion { bottom: calc(env(safe-area-inset-bottom, 0px) + 20px); }
+  /* The cover's buttons fill the bottom of the screen; Bit joins from the next section on. */
+  .companion[data-section="home"]:not([data-busy]) { opacity: 0; visibility: hidden; translate: 0 20px; }
   .eduCard { padding: 24px; min-height: 0; }
   /* Smaller, and level with the eyebrow so it clears the section title. */
-  .stepper { top: calc(var(--title-top) - 9px); gap: 6px; font-size: 11px; }
-  .stepper button { width: 32px; height: 32px; }
+  .stepper { top: calc(var(--title-top) - 15px); gap: 6px; font-size: 11px; }
+  .stepper button { width: 40px; height: 40px; }
   .skillRow { grid-template-columns: 1fr; gap: 4px; }
   .panelTitle { font-size: clamp(32px, 9.5vw, 46px); }
-  .panelDesc { -webkit-line-clamp: 2; }
-  .panel { gap: 16px; padding: 18px; }
+  .panel { padding: 20px; }
   /* Phones: the copy and the directory carry the section on a calmer backdrop. */
   .contactFrame { min-height: 100svh; padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 28px); background: radial-gradient(90% 45% at 100% 0%, rgba(107, 60, 242, .5) 0%, transparent 70%), linear-gradient(180deg, color-mix(in srgb, #0b0628 var(--a), transparent) 0%, color-mix(in srgb, #1c0c66 var(--a), transparent) 100%); }
   .contactFoot { flex-direction: column; gap: 8px; padding-right: 64px; font-size: 10px; letter-spacing: .06em; }
@@ -447,7 +487,7 @@
 /* Shorter phones (iPhone 16, Galaxy S24 and similar): fit the cover, buttons included, on the
    first screen by tightening its spacing and using a shorter portrait. */
 @media (max-width: 720px) and (max-height: 880px) {
-  .heroFrame { gap: 12px; padding-top: calc(env(safe-area-inset-top, 0px) + 76px); }
+  .heroFrame { gap: 12px; padding-top: calc(env(safe-area-inset-top, 0px) + 84px); }
   .heroTitle { margin-top: 12px; font-size: clamp(52px, 16vw, 82px); }
   .heroImpact p:last-child { font-size: 15px; line-height: 1.5; }
   .heroPortrait { height: min(35svh, 330px); -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 170px), rgba(0, 0, 0, .45) calc(100% - 110px), transparent calc(100% - 60px)); mask-image: linear-gradient(to bottom, #000 calc(100% - 170px), rgba(0, 0, 0, .45) calc(100% - 110px), transparent calc(100% - 60px)); }
@@ -455,7 +495,7 @@
 }
 /* Compact Androids (Galaxy S24 class, about 360x780): one more notch so the buttons still fit. */
 @media (max-width: 720px) and (max-height: 800px) {
-  .heroFrame { gap: 10px; padding-top: calc(env(safe-area-inset-top, 0px) + 70px); }
+  .heroFrame { gap: 10px; padding-top: calc(env(safe-area-inset-top, 0px) + 78px); }
   .heroTitle { font-size: clamp(48px, 14vw, 72px); }
   .heroImpact p:last-child { font-size: 14px; }
   .heroPortrait { height: min(30svh, 300px); }
@@ -472,9 +512,23 @@
   .projectsProgress { display: none; }
   .heroGlow span, .bot, .botHop, .botTip, .botEyes ellipse, .companion[data-waving] .botArmRight, .botZ i, .botHeart, .companion[data-talking] .botMouth { animation: none !important; }
   .bubble { animation: none; }
+}
+@media (prefers-reduced-motion: reduce) and (min-width: 901px) {
   .stepper { display: none; }
   .stage, .track { touch-action: auto; }
   .stage { position: static; display: flex; gap: 16px; height: 100%; padding: 170px 20px 110px; overflow-x: auto; align-items: center; perspective: none; }
   .xcard { flex: none; }
   .track { width: auto; overflow-x: auto; }
+}
+/* Neighbouring cards sit back a little. Driven by the row's own scroll position in the browser,
+   so it keeps up with the finger; browsers without it simply show flat cards. */
+@media (max-width: 900px) and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view(inline)) {
+    .xcard, .panel { animation: rowCard linear both; animation-timeline: view(inline); }
+  }
+}
+@keyframes rowCard {
+  0% { transform: scale(.9); opacity: .5; }
+  42%, 58% { transform: none; opacity: 1; }
+  100% { transform: scale(.9); opacity: .5; }
 }

@@ -270,7 +270,7 @@ export function Companion({ active, hidden, onNext, onGo, onOpen }: {
       : <path className={styles.botMouth} d="M34 49c3.5 3 8.5 3 12 0" fill="none" stroke="#cbbcff" strokeWidth="2.2" strokeLinecap="round" />;
 
   return (
-    <div ref={root} className={styles.companion} data-hidden={hidden ? "true" : undefined} data-mood={mood}
+    <div ref={root} className={styles.companion} data-hidden={hidden ? "true" : undefined} data-section={active} data-busy={touring || menu ? "true" : undefined} data-mood={mood}
       data-talking={touring ? "true" : undefined} data-waving={waving.has(active) && mood === "idle" && !touring ? "true" : undefined}>
       {!showMenu && !showSpeech && <p key={`line-${active}-${hidden}`} className={styles.bubble} aria-hidden="true">{lines[active] ?? lines.home}</p>}
       {showSpeech && (

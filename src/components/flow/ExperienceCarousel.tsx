@@ -8,13 +8,19 @@ import { experience } from "@/data/experience";
 import { scrollToY } from "@/lib/portfolioScroll";
 import { all, one, useFlowMotion, type FlowSetup } from "./useFlowMotion";
 import { sideways } from "./sideways";
+import { useSwipeRow } from "./useSwipeRow";
 import styles from "./Flow.module.css";
 
 const tones = [styles.c1, styles.c2, styles.c3, styles.c4];
+const swipeRow = { row: "[data-stage]", item: "[data-xcard]", counter: "[data-exp-current]" };
 const pad = (value: number) => String(value).padStart(2, "0");
 
 /** A pinned 3D carousel: scrolling, swiping or the arrows turn each role to the front. */
-const experienceMotion: FlowSetup = (section) => {
+const experienceMotion: FlowSetup = (section, native) => {
+  gsap.from(all(section, "[data-line] > span"), { yPercent: 110, duration: 1.1, ease: "expo.out", stagger: 0.09,
+    scrollTrigger: { trigger: section, start: "top 70%", toggleActions: "play none none reverse" } });
+  // Phones swipe through a native row instead (see useSwipeRow).
+  if (native) return;
   const cards = all(section, "[data-xcard]");
   const counter = one(section, "[data-exp-current]");
   const last = cards.length - 1;
@@ -40,8 +46,6 @@ const experienceMotion: FlowSetup = (section) => {
   // jumping with every wheel tick.
   const shown = { position: 0 };
   const glide = gsap.quickTo(shown, "position", { duration: 0.55, ease: "power3.out", onUpdate: () => render(shown.position) });
-  gsap.from(all(section, "[data-line] > span"), { yPercent: 110, duration: 1.1, ease: "expo.out", stagger: 0.09,
-    scrollTrigger: { trigger: section, start: "top 70%", toggleActions: "play none none reverse" } });
   gsap.from(one(section, "[data-stage]"), { yPercent: 30, opacity: 0, ease: "none",
     scrollTrigger: { trigger: section, start: "top bottom", end: "top 30%", scrub: true } });
   let sync = () => {};
@@ -85,6 +89,7 @@ const experienceMotion: FlowSetup = (section) => {
 export function ExperienceCarousel() {
   const root = useRef<HTMLElement>(null);
   useFlowMotion(root, experienceMotion);
+  useSwipeRow(root, swipeRow, experience.length);
 
   return (
     <section ref={root} id="experience" className={styles.exp} aria-labelledby="experience-title">
