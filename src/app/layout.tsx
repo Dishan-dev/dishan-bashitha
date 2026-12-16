@@ -42,7 +42,7 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   // Matches the cover's violet so mobile browser chrome blends into the first screen.
-  themeColor: "#07041a",
+  themeColor: "#2a1294",
   viewportFit: "cover",
 };
 

@@ -24,6 +24,10 @@
 @keyframes fade { from { opacity: 0; transform: translateY(8px); } }
 @keyframes drift { from { transform: translate(-6%, 4%) scale(.94); } to { transform: translate(6%, -4%) scale(1.08); } }
 
+/* Phones: the same flat violet at both ends as the cover, matching the browser's bars. */
+@media (max-width: 900px) {
+  .loader { background: radial-gradient(75% 32% at 50% 55%, rgba(143, 75, 255, .5) 0%, transparent 100%), linear-gradient(180deg, #2a1294 0%, #4d22d6 55%, #2a1294 97%) #2a1294; }
+}
 @media (max-width: 720px) {
   .label { font-size: 9px; letter-spacing: .14em; }
 }
