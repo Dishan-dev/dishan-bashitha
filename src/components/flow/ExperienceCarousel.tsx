@@ -8,6 +8,7 @@ import { experience } from "@/data/experience";
 import { scrollToY } from "@/lib/portfolioScroll";
 import { all, one, useFlowMotion, type FlowSetup } from "./useFlowMotion";
 import { sideways } from "./sideways";
+import { SwipeDots, SwipeHint } from "./SwipeHint";
 import { useSwipeRow } from "./useSwipeRow";
 import styles from "./Flow.module.css";
 
@@ -89,7 +90,7 @@ const experienceMotion: FlowSetup = (section, native) => {
 export function ExperienceCarousel() {
   const root = useRef<HTMLElement>(null);
   useFlowMotion(root, experienceMotion);
-  useSwipeRow(root, swipeRow, experience.length);
+  useSwipeRow(root, swipeRow, "roles");
 
   return (
     <section ref={root} id="experience" className={styles.exp} aria-labelledby="experience-title">
@@ -102,6 +103,7 @@ export function ExperienceCarousel() {
         <span aria-hidden="true"><span data-exp-current>01</span> / {pad(experience.length)}</span>
         <button type="button" data-step="1" aria-label="Show next role"><ChevronRight size={18} /></button>
       </div>
+      <SwipeHint count={experience.length} noun="roles" />
       <ol data-stage data-lenis-prevent-touch className={styles.stage}>
         {experience.map((entry, index) => (
           <li key={`${entry.organization}-${entry.role}`} data-xcard className={`${styles.xcard} ${tones[index % tones.length]}`}>
@@ -114,6 +116,7 @@ export function ExperienceCarousel() {
           </li>
         ))}
       </ol>
+      <SwipeDots count={experience.length} />
       <a className={`${styles.btn} ${styles.expCta}`} href="#projects">See the work</a>
     </section>
   );

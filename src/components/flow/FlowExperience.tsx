@@ -165,6 +165,10 @@ export function FlowExperience({ initialProject }: { initialProject?: string } =
         const box = section?.parentElement?.classList.contains("pin-spacer") ? section.parentElement : section;
         if (box && box.getBoundingClientRect().top <= 40) current = id;
       }
+      // The last section counts as reached at the end of the page, even if it stops short of the
+      // top (a phone's bars fold away while scrolling, which leaves the screen taller than it).
+      const page = document.documentElement;
+      if (window.scrollY > 0 && window.scrollY + window.innerHeight >= page.scrollHeight - 4) current = sectionIds[sectionIds.length - 1];
       setActive(current);
     };
     const schedule = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(update); };

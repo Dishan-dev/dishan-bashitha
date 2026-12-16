@@ -10,6 +10,7 @@ import { scrollToY } from "@/lib/portfolioScroll";
 import { all, one, useFlowMotion, type FlowSetup } from "./useFlowMotion";
 import { tintFor } from "./projectTints";
 import { sideways } from "./sideways";
+import { SwipeDots, SwipeHint } from "./SwipeHint";
 import { useSwipeRow } from "./useSwipeRow";
 import { openInPlace, projectHref } from "./projectLink";
 import { techIcons } from "./techIcons";
@@ -97,7 +98,7 @@ export function ProjectPanels({ onOpen }: { onOpen: (slug: string) => void }) {
   // The pinned travel is rebuilt for the number of panels shown.
   const setup = useCallback<FlowSetup>((section, native) => panelsMotion(section, visible.length, native), [visible.length]);
   useFlowMotion(root, setup);
-  useSwipeRow(root, swipeRow, visible.length);
+  useSwipeRow(root, swipeRow, visible.map(project => project.slug).join());
 
   // After filtering, re-measure the page (the section's travel changed length) and return to the
   // first matching project.
@@ -147,6 +148,7 @@ export function ProjectPanels({ onOpen }: { onOpen: (slug: string) => void }) {
         <span data-projects-fill />
         {visible.map(project => <i key={project.slug} data-projects-dot />)}
       </div>
+      <SwipeHint count={visible.length} noun="projects" />
       <div data-track data-lenis-prevent-touch className={styles.track}>
         {visible.map(project => (
           <article key={project.slug} data-panel className={styles.panel} style={{ "--tint": tintFor(project.slug) } as CSSProperties}>
@@ -167,6 +169,7 @@ export function ProjectPanels({ onOpen }: { onOpen: (slug: string) => void }) {
           </article>
         ))}
       </div>
+      <SwipeDots count={visible.length} />
     </section>
   );
 }

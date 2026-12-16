@@ -39,7 +39,7 @@
   :global(:root[data-theme="dark"]) { --edge: #0d0c15; }
   :global(:root:not([data-flow-section])), :global(:root[data-flow-section="home"]) { --edge: #2a1294; }
   :global(:root[data-theme][data-flow-section="home"]) { --edge: #2a1294; }
-  :global(:root[data-theme][data-flow-section="contact"]) { --edge: #1c0c66; }
+  :global(:root[data-theme][data-flow-section="contact"]) { --edge: #2a1294; }
   :global(:root[data-theme]:has([data-flow])), :global(:root[data-theme] body:has([data-flow])) { background: var(--edge); }
 }
 .flow :focus-visible { outline: 2px solid var(--lilac); outline-offset: 3px; }
@@ -227,6 +227,9 @@
 .c4 { background: radial-gradient(70% 55% at 70% 70%, #5ee0ff 0%, transparent 60%), linear-gradient(160deg, #0a1f4d, #050a1c); }
 .expCta { position: absolute; left: 50%; bottom: clamp(20px, 5vh, 48px); z-index: 120; transform: translateX(-50%); border: 0; background: #5f5e6c; color: #fff; }
 .expCta:hover { background: var(--violet); }
+
+/* Phone-only cues for the swipeable rows. */
+.swipeHint, .swipeDots { display: none; }
 
 /* ---------- Education: rail and tilting cards ---------- */
 /* A full screen like every other section: the heading keeps its usual place and the cards sit centred beside it. */
@@ -440,12 +443,21 @@
   .stage, .track { position: relative; inset: auto; display: flex; align-items: stretch; gap: 14px; width: auto; height: auto; margin-top: 12px; padding: 14px var(--gutter); overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; perspective: none; transform-style: flat; touch-action: auto; }
   .stage::-webkit-scrollbar, .track::-webkit-scrollbar { display: none; }
   .xcard, .panel { flex: none; height: auto; scroll-snap-align: center; scroll-snap-stop: always; }
-  .xcard { gap: 72px; width: min(82vw, 420px); min-height: 380px; padding: 26px; will-change: auto; }
+  .xcard { gap: 72px; width: min(79vw, 420px); min-height: 380px; padding: 26px; will-change: auto; }
   .expCta { position: static; align-self: center; margin-top: 20px; transform: none; background: var(--on-paper); color: var(--paper); }
   .projectsProgress { display: none; }
+  /* Sideways cues: a label above the cards and dots below them. */
+  .swipeHint { display: flex; align-items: center; gap: 8px; width: fit-content; margin: 18px 0 0 var(--gutter); padding: 8px 14px; border-radius: 999px; background: color-mix(in srgb, var(--accent-paper) 14%, transparent); color: var(--accent-paper); font-size: 13px; font-weight: 500; transition: opacity .4s; }
+  .swipeHint[data-done] { opacity: 0; }
+  .swipeHint svg { animation: hintRight 1.6s ease-in-out infinite; }
+  .swipeHint svg:first-child { animation-name: hintLeft; }
+  .swipeHint + .stage, .swipeHint + .track { margin-top: 2px; }
+  .swipeDots { display: flex; justify-content: center; gap: 7px; margin-top: 8px; }
+  .swipeDots i { width: 7px; height: 7px; border-radius: 99px; background: color-mix(in srgb, var(--on-paper) 28%, transparent); transition: width .3s, background-color .3s; }
+  .swipeDots i[data-current] { width: 24px; background: var(--accent-paper); }
   .filters { margin-right: calc(var(--gutter) * -1); max-width: none; width: auto; }
   .filters button { height: 40px; }
-  .panel { display: flex; flex-direction: column; align-items: stretch; justify-content: space-between; gap: 22px; width: min(86vw, 520px); padding: 22px; perspective: none; }
+  .panel { display: flex; flex-direction: column; align-items: stretch; justify-content: space-between; gap: 22px; width: min(80vw, 520px); padding: 22px; perspective: none; }
   .panelCopy { justify-content: flex-start; gap: 12px; align-self: stretch; }
   .panelWindow { box-shadow: 0 18px 40px var(--panel-drop); }
   .meta { margin: 0; font-size: 13px; }
@@ -465,7 +477,9 @@
     /* Safari paints both of its bars in one colour (--edge), so the cover fades to that colour at
        its top and at the bottom of the visible screen, with the light kept in the middle. */
     background: radial-gradient(75% 30svh at 50% 60svh, rgba(214, 140, 255, .6) 0%, rgba(143, 75, 255, .45) 40%, transparent 100%), linear-gradient(180deg, #2a1294 0, #4d22d6 58svh, #2a1294 97svh); }
-  .contactFrame { min-height: 100svh; border-radius: 0; background: radial-gradient(90% 34% at 100% 38%, rgba(107, 60, 242, .5) 0%, transparent 100%), #1c0c66; }
+  /* Tall enough for the screen with the browser's bars folded away, so the section above never shows
+     over it at the end of the page. Same flat violet at both ends as the cover. */
+  .contactFrame { min-height: 100lvh; border-radius: 0; background: radial-gradient(90% 34% at 100% 40%, rgba(143, 75, 255, .4) 0%, transparent 100%), linear-gradient(180deg, #2a1294 4%, #3a1ab4 48%, #2a1294 94%); }
 }
 @media (max-width: 720px) {
   .bot { width: 46px; }
@@ -482,7 +496,7 @@
   .panelTitle { font-size: clamp(32px, 9.5vw, 46px); }
   .panel { padding: 20px; }
   /* Phones: the copy and the directory carry the section on a calmer backdrop. */
-  .contactFrame { min-height: 100svh; padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 28px); }
+  .contactFrame { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 28px); }
   .contactFoot { flex-direction: column; gap: 8px; padding-right: 64px; font-size: 10px; letter-spacing: .06em; }
 }
 /* Shorter phones (iPhone 16, Galaxy S24 and similar): fit the cover, buttons included, on the
@@ -528,8 +542,11 @@
     .xcard, .panel { animation: rowCard linear both; animation-timeline: view(inline); }
   }
 }
+@keyframes hintLeft { 50% { transform: translateX(-4px); } }
+@keyframes hintRight { 50% { transform: translateX(4px); } }
+@media (prefers-reduced-motion: reduce) { .swipeHint svg { animation: none; } }
 @keyframes rowCard {
-  0% { transform: scale(.9); opacity: .5; }
+  0% { transform: scale(.94); opacity: .8; }
   42%, 58% { transform: none; opacity: 1; }
-  100% { transform: scale(.9); opacity: .5; }
+  100% { transform: scale(.94); opacity: .8; }
 }
